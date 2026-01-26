@@ -2,7 +2,7 @@
     require_once('../../db/dbh.php');
 	session_start();
 	if (!isset($_SESSION['job_seeker_id'])){
-		header('location:../job_seeker_login/index.html');
+		header('location:../job_seeker_login/index.php');
 	}
     $job_seeker_id = $_SESSION['job_seeker_id'];
 
@@ -92,7 +92,7 @@
                 <a href="#">Blog</a>
                 <a href="./seeker_profile/index.php">Profile</a>
                 <a href="./contact/index.php">Contact</a>
-                <a href="../job_seeker_logout/logoutprocess.php">Log Out</a>
+                <a href="../job_seeker_login/index.php">Log Out</a>
                 <button class="button">APPLY A JOB</button>
             </div>
         </nav>

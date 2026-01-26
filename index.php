@@ -31,7 +31,7 @@
             </a>
             <div class="header__links hide-for-mobile">
                 <a href="#">Home</a>
-                <a href="./job-seeker/job_seeker_login/index.html">Job seeker</a>
+                <a href="./job-seeker/job_seeker_login/index.php">Job seeker</a>
                 <a href="#">Blog</a>
                 <a href="#">Contact</a>
                 <a href="./Recruiter/Recruiter_login/index.html">Be a Recruiter</a>

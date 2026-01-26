@@ -5,15 +5,59 @@
         header('location: ../../../job_seeker_login/index.html');
     }
     $job_seeker_id = $_SESSION['job_seeker_id'];
-    $query = "SELECT * FROM job_seeker WHERE job_seeker_id = $job_seeker_id;";
-    $execute = mysqli_query($conn, $query);
+    
+    // Use prepared statement for SELECT query
+    $query = "SELECT * FROM job_seeker WHERE job_seeker_id = ?";
+    $stmt = $conn->prepare($query);
+    $stmt->bind_param("i", $job_seeker_id);
+    $stmt->execute();
+    $execute = $stmt->get_result();
     $jobSeekerResult = mysqli_fetch_array($execute);
+    $stmt->close();
 
-    $testid = $_GET['test'];
+    // Validate test ID
+    $testid = isset($_GET['test']) ? (int)$_GET['test'] : 0;
     $testname = array('Administration', 'Development', 'Design', 'Programmer', 'Security', 'Engineering', 'System Analysts', 'Data Science');
+    
+    // Validate test ID is within range
+    if ($testid < 0 || $testid >= count($testname)) {
+        die("Invalid test selection");
+    }
+    
+    $test_name = $testname[$testid];
+    $current_date = date('Y-m-d H:i:s');
+    $success = false;
+    $error_message = '';
 
-    $query1 = "INSERT INTO skill_test_registration (seeker_id, test_name, test_date) VALUES($job_seeker_id, '$testname[$testid]', 'Sept 27, 2024 15:15:00');";
-    $create_query = mysqli_query($conn,$query1);
+    // Check if already registered for this test
+    $check_query = "SELECT * FROM skill_test_registration WHERE seeker_id = ? AND test_name = ?";
+    $check_stmt = $conn->prepare($check_query);
+    $check_stmt->bind_param("is", $job_seeker_id, $test_name);
+    $check_stmt->execute();
+    $check_result = $check_stmt->get_result();
+    
+    if ($check_result->num_rows > 0) {
+        $error_message = "You are already registered for this skill test!";
+        $already_registered = true;
+    } else {
+        // Use prepared statement for INSERT query
+        $query1 = "INSERT INTO skill_test_registration (seeker_id, test_name, test_date) VALUES(?, ?, ?)";
+        $stmt = $conn->prepare($query1);
+        
+        if (!$stmt) {
+            $error_message = "Database error: " . $conn->error;
+        } else {
+            $stmt->bind_param("iss", $job_seeker_id, $test_name, $current_date);
+            
+            if ($stmt->execute()) {
+                $success = true;
+            } else {
+                $error_message = "Failed to register: " . $stmt->error;
+            }
+            $stmt->close();
+        }
+    }
+    $check_stmt->close();
 
 ?>
 
@@ -54,10 +98,15 @@
 			<img src="../img/bg.svg">
 		</div>
 		<div class="login-content">
-      <p>Give Exam Schedule and time</p><br>
-      <p>
-        Your skill test registration is confirmed at SEPT 27, 2024 10:01:00 am. <?php echo $testname[$testid];?>
-      </p>
+      <?php if ($error_message): ?>
+        <p style="color: red;"><?php echo htmlspecialchars($error_message); ?></p>
+        <p><a href="../../index.php">Back to Home</a></p>
+      <?php elseif ($success): ?>
+        <p>Give Exam Schedule and time</p><br>
+        <p>
+          Your skill test registration is confirmed at <?php echo htmlspecialchars($current_date); ?>. <?php echo htmlspecialchars($testname[$testid]); ?>
+        </p>
+      <?php endif; ?>
 		</div>
   </div>
 </body>
